@@ -20,7 +20,6 @@ public class Main {
                 default -> System.out.println("Unknown option: " + choice);
             }
         }
-        in.close(); // Program kapanırken Scanner'ı kapatmak iyi bir pratiktir
     }
 
     private static void printMenu() {
