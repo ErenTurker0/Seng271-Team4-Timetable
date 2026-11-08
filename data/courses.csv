@@ -1,0 +1,7 @@
+courseCode,title,year,instructorId,theoryHours,labHours,students,roomType
+SENG101,Introduction to Software Engineering,1,I-03,3,2,70,Standard
+SENG201,Object-Oriented Programming,2,I-02,3,2,55,Standard
+SENG203,Data Structures,2,I-03,3,2,38,Standard
+SENG301,Software Architecture,3,I-04,3,0,45,Standard
+SENG305,Software Testing,3,I-05,3,0,40,Standard
+SENG401,Software Project Management,4,I-06,2,2,30,Standard

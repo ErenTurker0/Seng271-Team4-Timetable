@@ -1,0 +1,7 @@
+instructorId,name,unavailableDays
+I-01,Instructor A,Monday
+I-02,Dr. Demir,
+I-03,Dr. Kaya,
+I-04,Dr. Yildiz,
+I-05,Dr. Sahin,Friday
+I-06,Dr. Aksoy,

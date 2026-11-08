@@ -1,0 +1,5 @@
+courseCode,requestType,requestedValue,isMandatory
+SENG301,Fixed time,Wednesday 13:00-16:00,true
+SENG401,Specific room,B202,true
+SENG201,Instructor unavailable day,Friday,true
+SENG302,Laboratory before theory,,false
