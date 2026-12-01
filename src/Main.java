@@ -1,6 +1,8 @@
 import java.util.Scanner;
 
 public class Main {
+    private static DataManager dataManager = new DataManager();
+
     public static void main(String[] args) {
         Scanner in = new Scanner(System.in);
         int choice = -1;
@@ -14,7 +16,7 @@ public class Main {
                 continue;
             }
             switch (choice) {
-                case 1 -> System.out.println("Load input data: not implemented yet.");
+                case 1 -> dataManager.loadAllData("data");
                 case 2 -> System.out.println("Generate timetable automatically: not implemented yet.");
                 case 0 -> System.out.println("Goodbye.");
                 default -> System.out.println("Unknown option: " + choice);

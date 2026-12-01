@@ -20,9 +20,44 @@ public class Course {
         this.labHours = labHours;
         this.studentCount = studentCount;
         this.sessions = new ArrayList<>();
+
+        if (theoryHours > 0) {
+            this.sessions.add(new Session(this, 'T', theoryHours));
+        }
+        if (labHours > 0) {
+            this.sessions.add(new Session(this, 'L', labHours));
+        }
     }
 
     public List<Session> getSessions() {
         return sessions;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getYearGroup() {
+        return yearGroup;
+    }
+
+    public Instructor getInstructor() {
+        return instructor;
+    }
+
+    public int getTheoryHours() {
+        return theoryHours;
+    }
+
+    public int getLabHours() {
+        return labHours;
+    }
+
+    public int getStudentCount() {
+        return studentCount;
     }
 }

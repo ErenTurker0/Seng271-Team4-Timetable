@@ -200,7 +200,7 @@ public class DataManager {
                     addWarning("courses.csv, line " + lineNum + ": values out of valid range -> record skipped");
                     continue;
                 }
-                courses.add(new Course(code, title, year, instructor, theoryHours, labHours, students, roomType));
+                courses.add(new Course(code, title, year, instructor, theoryHours, labHours, students));
             }
             return true;
         } catch (IOException e) {
