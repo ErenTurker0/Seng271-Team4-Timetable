@@ -60,4 +60,8 @@ public class Course {
     public int getStudentCount() {
         return studentCount;
     }
+
+    public int getYear() {
+        return 0;
+    }
 }
