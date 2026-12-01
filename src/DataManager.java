@@ -4,6 +4,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DataManager {
     private List<Course> courses;
@@ -67,11 +68,11 @@ public class DataManager {
             int lineNum = 0;
             while ((line = br.readLine()) != null) {
                 lineNum++;
-                line = line.trim();
+                line = line.replace("\uFEFF", "").trim();
                 if (line.isEmpty()) {
                     continue;
                 }
-                if (lineNum == 1 && line.toLowerCase().startsWith("roomid")) {
+                if (lineNum == 1 && line.toLowerCase(Locale.ENGLISH).startsWith("roomid")) {
                     continue;
                 }
                 String[] parts = line.split(",", -1);
@@ -114,11 +115,11 @@ public class DataManager {
             int lineNum = 0;
             while ((line = br.readLine()) != null) {
                 lineNum++;
-                line = line.trim();
+                line = line.replace("\uFEFF", "").trim();
                 if (line.isEmpty()) {
                     continue;
                 }
-                if (lineNum == 1 && line.toLowerCase().startsWith("instructorid")) {
+                if (lineNum == 1 && line.toLowerCase(Locale.ENGLISH).startsWith("instructorid")) {
                     continue;
                 }
                 String[] parts = line.split(",", -1);
@@ -162,11 +163,11 @@ public class DataManager {
             int lineNum = 0;
             while ((line = br.readLine()) != null) {
                 lineNum++;
-                line = line.trim();
+                line = line.replace("\uFEFF", "").trim();
                 if (line.isEmpty()) {
                     continue;
                 }
-                if (lineNum == 1 && line.toLowerCase().startsWith("coursecode")) {
+                if (lineNum == 1 && line.toLowerCase(Locale.ENGLISH).startsWith("coursecode")) {
                     continue;
                 }
                 String[] parts = line.split(",", -1);
@@ -177,7 +178,6 @@ public class DataManager {
                 String code = parts[0].trim();
                 String title = parts[1].trim();
                 String instructorId = parts[3].trim();
-                String roomType = parts[7].trim();
                 int year;
                 int theoryHours;
                 int labHours;
@@ -221,11 +221,11 @@ public class DataManager {
             int lineNum = 0;
             while ((line = br.readLine()) != null) {
                 lineNum++;
-                line = line.trim();
+                line = line.replace("\uFEFF", "").trim();
                 if (line.isEmpty()) {
                     continue;
                 }
-                if (lineNum == 1 && line.toLowerCase().startsWith("coursecode")) {
+                if (lineNum == 1 && line.toLowerCase(Locale.ENGLISH).startsWith("coursecode")) {
                     continue;
                 }
                 String[] parts = line.split(",", -1);
