@@ -45,6 +45,10 @@ public class Course {
         return yearGroup;
     }
 
+    public int getYear() {
+        return yearGroup;
+    }
+
     public Instructor getInstructor() {
         return instructor;
     }
@@ -59,9 +63,5 @@ public class Course {
 
     public int getStudentCount() {
         return studentCount;
-    }
-
-    public int getYear() {
-        return 0;
     }
 }
