@@ -1,6 +1,7 @@
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
 public class Timetable {
     private List<Session> assignments;
@@ -35,9 +36,31 @@ public class Timetable {
         }
     }
 
+    public void removeAssignment(Session session) {
+        if (session == null) {
+            return;
+        }
+        for (int y = 0; y < 4; y++) {
+            for (int d = 0; d < 5; d++) {
+                for (int h = 0; h < 8; h++) {
+                    if (session.equals(yearGrid[y][d][h])) {
+                        yearGrid[y][d][h] = null;
+                    }
+                }
+            }
+        }
+        assignments.remove(session);
+        session.unassign();
+    }
 
     public boolean isYearGroupFree(int year, TimeSlot slot) {
-        //return false;
+        return isYearGroupFree(year, slot, null);
+    }
+
+    public boolean isYearGroupFree(int year, TimeSlot slot, Session excluded) {
+        if (slot == null) {
+            return false;
+        }
 
         int yearIdx = year - 1;
         int dayIdx = getDayIndex(slot.getDay());
@@ -49,13 +72,13 @@ public class Timetable {
         }
 
         for (int h = startIdx; h < endIdx; h++) {
-            if (yearGrid[yearIdx][dayIdx][h] != null) {
+            Session occupying = yearGrid[yearIdx][dayIdx][h];
+            if (occupying != null && !occupying.equals(excluded)) {
                 return false;
             }
         }
         return true;
     }
-
 
     private int getYearIndex(Session session) {
         if (session.getCourse() == null) {
@@ -64,11 +87,11 @@ public class Timetable {
         return session.getCourse().getYear() - 1;
     }
 
-    private int getDayIndex(String day) {
+    public int getDayIndex(String day) {
         if (day == null) {
             return -1;
         }
-        switch (day.trim().toLowerCase()) {
+        switch (day.trim().toLowerCase(Locale.ENGLISH)) {
             case "monday":
                 return 0;
             case "tuesday":

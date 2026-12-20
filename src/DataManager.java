@@ -133,11 +133,16 @@ public class DataManager {
                 if (parts.length >= 3) {
                     String unavailableRaw = parts[2].trim();
                     if (!unavailableRaw.isEmpty() && !unavailableRaw.equalsIgnoreCase("NONE")) {
-                        String[] days = unavailableRaw.split("[;|]");
-                        for (String day : days) {
-                            String cleanDay = day.trim();
-                            if (!cleanDay.isEmpty()) {
-                                instructor.addUnavailableSlot(new TimeSlot(cleanDay, 9, 17));
+                        String[] entries = unavailableRaw.split("[;|]");
+                        for (String entry : entries) {
+                            String cleanEntry = entry.trim();
+                            if (!cleanEntry.isEmpty()) {
+                                TimeSlot blocked = parseTimeSlotOrDay(cleanEntry);
+                                if (blocked != null) {
+                                    instructor.addUnavailableSlot(blocked);
+                                } else {
+                                    addWarning("instructors.txt, line " + lineNum + ": invalid unavailable slot \"" + cleanEntry + "\" -> ignored");
+                                }
                             }
                         }
                     }
@@ -233,14 +238,29 @@ public class DataManager {
                     addWarning("constraints.txt, line " + lineNum + ": missing fields -> request ignored");
                     continue;
                 }
-                String courseCode = parts[0].trim();
+                String targetId = parts[0].trim();
                 String requestType = parts[1].trim();
                 String requestedValue = parts[2].trim();
                 boolean isMandatory = Boolean.parseBoolean(parts[3].trim());
 
-                Course course = findCourseByCode(courseCode);
+                if (requestType.equalsIgnoreCase("Room unavailable") || requestType.equalsIgnoreCase("Room unavailable day")) {
+                    Room room = findRoomById(targetId);
+                    if (room == null) {
+                        addWarning("constraints.txt, line " + lineNum + ": room \"" + targetId + "\" not found -> request ignored");
+                        continue;
+                    }
+                    TimeSlot blockedSlot = parseTimeSlotOrDay(requestedValue);
+                    if (blockedSlot == null) {
+                        addWarning("constraints.txt, line " + lineNum + ": invalid room unavailable value \"" + requestedValue + "\" -> request ignored");
+                        continue;
+                    }
+                    room.addUnavailableSlot(blockedSlot);
+                    continue;
+                }
+
+                Course course = findCourseByCode(targetId);
                 if (course == null) {
-                    addWarning("constraints.txt, line " + lineNum + ": course \"" + courseCode + "\" not found -> request ignored");
+                    addWarning("constraints.txt, line " + lineNum + ": course \"" + targetId + "\" not found -> request ignored");
                     continue;
                 }
 
@@ -251,9 +271,13 @@ public class DataManager {
                         continue;
                     }
                     Session target = findMatchingSessionForSlot(course, fixedSlot);
-                    if (target != null && isMandatory) {
-                        target.setFixed(true);
-                        target.setFixedSlot(fixedSlot);
+                    if (target != null) {
+                        if (isMandatory) {
+                            target.setFixed(true);
+                            target.setFixedSlot(fixedSlot);
+                        } else if (course.getInstructor() != null) {
+                            course.getInstructor().addPreferredSlot(fixedSlot);
+                        }
                     }
                 } else if (requestType.equalsIgnoreCase("Specific room")) {
                     Room room = findRoomById(requestedValue);
@@ -265,18 +289,29 @@ public class DataManager {
                     if (target != null && isMandatory) {
                         target.setRequiredRoom(room);
                     }
-                } else if (requestType.equalsIgnoreCase("Instructor unavailable day")) {
-                    if (!requestedValue.isEmpty() && course.getInstructor() != null) {
-                        course.getInstructor().addUnavailableSlot(new TimeSlot(requestedValue, 9, 17));
+                } else if (requestType.equalsIgnoreCase("Instructor unavailable day") || requestType.equalsIgnoreCase("Instructor unavailable")) {
+                    TimeSlot blockedSlot = parseTimeSlotOrDay(requestedValue);
+                    if (blockedSlot == null) {
+                        addWarning("constraints.txt, line " + lineNum + ": invalid unavailable slot \"" + requestedValue + "\" -> request ignored");
+                        continue;
+                    }
+                    if (course.getInstructor() != null) {
+                        course.getInstructor().addUnavailableSlot(blockedSlot);
                     }
                 } else if (requestType.equalsIgnoreCase("Laboratory before theory")) {
                     for (Session s : course.getSessions()) {
                         s.setAllowLabBeforeTheory(true);
                     }
                 } else if (requestType.equalsIgnoreCase("Preferred time")) {
-                    TimeSlot prefSlot = parseTimeSlot(requestedValue);
-                    if (prefSlot != null && course.getInstructor() != null) {
-                        course.getInstructor().addPreferredSlot(prefSlot);
+                    List<TimeSlot> prefSlots = parsePreferredSlots(requestedValue);
+                    if (prefSlots.isEmpty()) {
+                        addWarning("constraints.txt, line " + lineNum + ": invalid preferred time \"" + requestedValue + "\" -> request ignored");
+                        continue;
+                    }
+                    if (course.getInstructor() != null) {
+                        for (TimeSlot pref : prefSlots) {
+                            course.getInstructor().addPreferredSlot(pref);
+                        }
                     }
                 } else {
                     addWarning("constraints.txt, line " + lineNum + ": unknown request type \"" + requestType + "\" -> request ignored");
@@ -295,12 +330,66 @@ public class DataManager {
         }
     }
 
+    private TimeSlot parseTimeSlotOrDay(String value) {
+        TimeSlot parsed = parseTimeSlot(value);
+        if (parsed != null) {
+            return parsed;
+        }
+        String day = normalizeWeekday(value);
+        if (day != null) {
+            return new TimeSlot(day, 9, 17);
+        }
+        return null;
+    }
+
+    private List<TimeSlot> parsePreferredSlots(String value) {
+        List<TimeSlot> result = new ArrayList<>();
+        String clean = value.trim().toLowerCase(Locale.ENGLISH);
+        String[] weekdays = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday"};
+
+        if (clean.equals("morning") || clean.equals("mornings")) {
+            for (String day : weekdays) {
+                result.add(new TimeSlot(day, 9, 12));
+            }
+            return result;
+        }
+        if (clean.equals("afternoon") || clean.equals("afternoons")) {
+            for (String day : weekdays) {
+                result.add(new TimeSlot(day, 13, 17));
+            }
+            return result;
+        }
+
+        String[] tokens = value.trim().split("\\s+");
+        if (tokens.length == 2) {
+            String day = normalizeWeekday(tokens[0]);
+            String part = tokens[1].trim().toLowerCase(Locale.ENGLISH);
+            if (day != null && (part.equals("morning") || part.equals("mornings"))) {
+                result.add(new TimeSlot(day, 9, 12));
+                return result;
+            }
+            if (day != null && (part.equals("afternoon") || part.equals("afternoons"))) {
+                result.add(new TimeSlot(day, 13, 17));
+                return result;
+            }
+        }
+
+        TimeSlot slot = parseTimeSlot(value);
+        if (slot != null) {
+            result.add(slot);
+        }
+        return result;
+    }
+
     private TimeSlot parseTimeSlot(String value) {
-        String[] tokens = value.split("\\s+");
+        String[] tokens = value.trim().split("\\s+");
         if (tokens.length != 2) {
             return null;
         }
-        String day = tokens[0].trim();
+        String day = normalizeWeekday(tokens[0]);
+        if (day == null) {
+            return null;
+        }
         String[] hours = tokens[1].split("-");
         if (hours.length != 2) {
             return null;
@@ -311,6 +400,34 @@ public class DataManager {
             return new TimeSlot(day, start, end);
         } catch (NumberFormatException e) {
             return null;
+        }
+    }
+
+    private String normalizeWeekday(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        switch (raw.trim().toLowerCase(Locale.ENGLISH)) {
+            case "mon":
+            case "monday":
+                return "Monday";
+            case "tue":
+            case "tues":
+            case "tuesday":
+                return "Tuesday";
+            case "wed":
+            case "wednesday":
+                return "Wednesday";
+            case "thu":
+            case "thur":
+            case "thurs":
+            case "thursday":
+                return "Thursday";
+            case "fri":
+            case "friday":
+                return "Friday";
+            default:
+                return null;
         }
     }
 
