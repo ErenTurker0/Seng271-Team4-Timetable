@@ -1,0 +1,28 @@
+Subject: Classroom Request for Unscheduled Session - SENG101 (SENG101-L)
+
+Hello Room Allocation Team,
+
+Session SENG101-L (SENG101, type: Laboratory, duration: 2h, students: 70, year: 1) could not be scheduled automatically.
+Reason: HC-05: no laboratory with capacity >= 70.
+
+Please advise if a suitable room is available during Mon-Fri between 09:00 and 17:00.
+
+Best regards,
+Eren Turker & Efe Can
+
+---
+
+Subject: Classroom Request for Unscheduled Session - SENG201 (SENG201-L)
+
+Hello Room Allocation Team,
+
+Session SENG201-L (SENG201, type: Laboratory, duration: 2h, students: 55, year: 2) could not be scheduled automatically.
+Reason: HC-05: no laboratory with capacity >= 55.
+
+Please advise if a suitable room is available during Mon-Fri between 09:00 and 17:00.
+
+Best regards,
+Eren Turker & Efe Can
+
+---
+
