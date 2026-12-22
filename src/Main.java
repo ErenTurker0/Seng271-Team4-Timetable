@@ -63,8 +63,57 @@ public class Main {
                         handleManualModification(in);
                     }
                 }
-                case 7 -> System.out.println("Generate classroom request email: planned for Code v6.");
-                case 8 -> System.out.println("Save timetable to file: planned for Code v6.");
+                case 7 -> {
+                    if (!timetableGenerated) {
+                        System.out.println("Please generate the timetable first (Option 2).");
+                    } else if (scheduler.getUnscheduledSessions().isEmpty()) {
+                        System.out.println("No unscheduled sessions found.");
+                    } else {
+                        try {
+                            java.nio.file.Path exported = ClassroomRequestExporter.exportAll(scheduler, "Mon-Fri");
+                            for (Session session : scheduler.getUnscheduledSessions()) {
+                                System.out.println(ClassroomRequestExporter.buildEmail(
+                                        session, "Mon-Fri", scheduler.getFailureReason(session)));
+                            }
+                            System.out.println("Classroom request emails saved to: " + exported.toAbsolutePath());
+                        } catch (java.io.IOException e) {
+                            System.out.println("Failed to export classroom request emails: " + e.getMessage());
+                        }
+                    }
+                }
+                case 8 -> {
+                    if (!timetableGenerated) {
+                        System.out.println("Please generate the timetable first (Option 2).");
+                    } else {
+                        try {
+                            java.nio.file.Path outDir = java.nio.file.Paths.get("docs", "final");
+                            java.nio.file.Files.createDirectories(outDir);
+                            java.nio.file.Path outFile = outDir.resolve("timetable_output.txt");
+
+                            StringBuilder sb = new StringBuilder();
+                            sb.append("=== SCHEDULED SESSIONS ===\n");
+                            for (Session session : scheduler.getAllSessions()) {
+                                if (session.isScheduled()) {
+                                    sb.append(session.getId())
+                                            .append(" -> ").append(session.getAssignedSlot())
+                                            .append(", ").append(session.getAssignedRoom().getId())
+                                            .append("\n");
+                                }
+                            }
+                            sb.append("\n=== UNSCHEDULED SESSIONS ===\n");
+                            for (Session session : scheduler.getUnscheduledSessions()) {
+                                sb.append(session.getId())
+                                        .append(" -> ").append(scheduler.getFailureReason(session))
+                                        .append("\n");
+                            }
+
+                            java.nio.file.Files.writeString(outFile, sb.toString(), java.nio.charset.StandardCharsets.UTF_8);
+                            System.out.println("Timetable saved to: " + outFile.toAbsolutePath());
+                        } catch (java.io.IOException e) {
+                            System.out.println("Failed to save timetable: " + e.getMessage());
+                        }
+                    }
+                }
                 case 0 -> System.out.println("Goodbye.");
                 default -> System.out.println("Unknown option: " + choice);
             }

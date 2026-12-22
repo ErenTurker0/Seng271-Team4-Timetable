@@ -1,0 +1,13 @@
+=== SCHEDULED SESSIONS ===
+SENG101-T -> Monday 09:00-12:00, A101
+SENG201-T -> Monday 13:00-16:00, A101
+SENG203-T -> Tuesday 09:00-12:00, A102
+SENG203-L -> Tuesday 13:00-15:00, B202
+SENG301-T -> Wednesday 13:00-16:00, A101
+SENG305-T -> Monday 09:00-12:00, A102
+SENG401-T -> Monday 13:00-15:00, A102
+SENG401-L -> Monday 15:00-17:00, B202
+
+=== UNSCHEDULED SESSIONS ===
+SENG101-L -> HC-05: no laboratory with capacity >= 70.
+SENG201-L -> HC-05: no laboratory with capacity >= 55.
